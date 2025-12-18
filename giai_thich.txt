@@ -1,0 +1,20 @@
+1. Stt tăng dần theo page
+
+Để STT hiển thị đúng theo từng trang, em đã tính toán startIndex dựa trên page và limit hiện tại:
+
+- startIndex = (page - 1) × limit
+- STT của mỗi dòng = startIndex + i + 1
+
+Ví dụ: Trang 2 với limit 5 thì startIndex = (2-1) × 5 = 5, nên STT sẽ bắt đầu từ 6.
+
+2. Thông báo lỗi email tồn tại
+
+Để tránh trùng lặp email, em đã kiểm tra trong database trước khi tạo/sửa:
+
+Backend:
+- POST /api/users: Dùng User.findOne({ email }) để tìm email đã tồn tại. Nếu có thì trả về lỗi 400 với message "Email đã tồn tại trong hệ thống"
+- PUT /api/users/:id: Tương tự nhưng loại trừ chính user đang sửa bằng { email, _id: { $ne: id } }
+
+Frontend:
+- Khi submit form, nếu server trả về lỗi (res.ok = false) thì hiển thị data.error qua alert()
+- User sẽ nhìn thấy thông báo rõ ràng và không thể tạo/sửa email trùng lặp
